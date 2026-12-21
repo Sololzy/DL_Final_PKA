@@ -10,8 +10,8 @@
 
 | Thành viên | Vai trò & Mức độ | Nhiệm vụ chính (Midterm & Final) | Thư mục sở hữu chính |
 | :--- | :--- | :--- | :--- |
-| **Kiên (Leader)** | **Core AI, ONNX & System Lead** *(Nặng & Khó nhất)* | - **Midterm:** Mạng nơ-ron thuần NumPy (`Shallow/Deep NN`, `L2`, `Dropout`, `BatchNorm`, 4 Optimizers), Ablation Study.<br>- **Final:** Fine-tune `YOLOv8s`, train `CNN/MobileNetV2`, `Grad-CAM`, Zone ROI Mapping, `ByteTrack` + Temporal Smoothing, Export & Benchmark `ONNX Runtime`.<br>- **Git:** Duyệt PR vào `dev` và **là người duy nhất được merge `dev` $\rightarrow$ `main`**. | - `midterm_scratch/src/`<br>- `final_system/ai_core/`<br>- `final_system/shared/` |
-| **Tú** | **Backend, Infra & Workers Lead** *(Mức độ trung bình)* | - **Midterm:** Tổng hợp biểu đồ, hỗ trợ chạy thực nghiệm & đóng gói code sạch (`requirements.txt`, `README.md`).<br>- **Final:** Dựng `docker-compose.yml` (RabbitMQ + DB), viết FastAPI + WebRTC (`aiortc`) nhận stream camera, tích hợp Grace Period/Cooldown publish vào RabbitMQ, viết Workers (Telegram Bot + WebSocket + Audit DB) và Admin Dashboard. | - `final_system/backend/`<br>- `final_system/workers/`<br>- `final_system/dashboard/`<br>- `docker-compose.yml` |
+| **Kiên (Leader)** | **Core AI, ONNX, WebRTC & Infra Lead** *(Nặng & Khó nhất)* | - **Midterm:** Mạng nơ-ron thuần NumPy (`Shallow/Deep NN`, `L2`, `Dropout`, `BatchNorm`, 4 Optimizers).<br>- **Final:** Fine-tune `YOLOv8s`, Zone ROI Mapping, `ByteTrack` + Temporal Smoothing, Export & Benchmark `ONNX Runtime`; dựng `docker-compose.yml` (RabbitMQ + DB); code FastAPI + WebRTC (`aiortc`) nhận stream camera, tích hợp Grace Period/Cooldown & publish JSON vào RabbitMQ.<br>- **Git:** Duyệt PR vào `dev` và **là người duy nhất được merge `dev` $\rightarrow$ `main`**. | - `midterm_scratch/src/`<br>- `final_system/ai_core/inference/`<br>- `final_system/backend/`<br>- `final_system/shared/`<br>- `docker-compose.yml` |
+| **Tú** | **Classifier, Workers & Dashboard Lead** *(Mức độ trung bình)* | - **Midterm:** Chạy Ablation Study (so sánh Optimizers, Dropout, BatchNorm trên code NumPy), xuất Learning Curves & Confusion Matrix; đóng gói `requirements.txt`, `README.md`.<br>- **Final:** Train & so sánh mô hình tầng 2 (`Custom CNN` vs `MobileNetV2/EfficientNet-B0` bằng TensorFlow/Keras) + trực quan hóa `Grad-CAM`; viết RabbitMQ Workers (Telegram Bot + WebSocket + Audit DB Logger) và Admin Dashboard. | - `final_system/ai_core/training/`<br>- `final_system/workers/`<br>- `final_system/dashboard/` |
 | **Tuấn** | **Data Pipeline & Testing Lead** *(Làm Data & Thực nghiệm)* | - **Midterm:** Quay video 1080p tại 6–8 phòng học Phenikaa (đủ 4 kịch bản), viết script cắt frame/lọc ảnh mờ/cắt 2s cuối, chia tập cứng theo phòng (`train/val` vs `test`), gán nhãn Roboflow, crop ~750 ảnh đèn, chạy thí nghiệm đối chứng OpenCV Brightness Threshold (Hard Negatives).<br>- **Final:** Bổ sung data hard-negative nếu model đoán sai, stress-test thực địa tại giảng đường, biên tập Báo cáo/Slide/Video demo. | - `data/` (script xử lý local)<br>- `midterm_scratch/experiments/`<br>- `docs/` |
 
 ---
@@ -62,7 +62,7 @@ copy .env.example .env
 
 **Quy ước đặt tên nhánh:** `feat/<ten>-<cong-viec>` (viết thường, không dấu, nối bằng dấu `-`).
 - **Ví dụ của Tuấn:** `feat/tuan-cut-frames`, `feat/tuan-opencv-baseline`, `feat/tuan-docs-midterm`
-- **Ví dụ của Tú:** `feat/tu-docker-rabbitmq`, `feat/tu-webrtc-fastapi`, `feat/tu-telegram-worker`
+- **Ví dụ của Tú:** `feat/tu-ablation-study`, `feat/tu-cnn-gradcam`, `feat/tu-workers-dashboard`
 
 **Lệnh thực hiện:**
 ```powershell
@@ -117,7 +117,7 @@ Khi thấy Kiên báo đã merge code mới của người khác vào `dev`, b�
 # Nếu đang ở nhánh cá nhân muốn cập nhật dev vào:
 git checkout dev
 git pull origin dev
-git checkout feat/tu-webrtc-fastapi
+git checkout feat/tu-cnn-gradcam
 git merge dev
 ```
 
