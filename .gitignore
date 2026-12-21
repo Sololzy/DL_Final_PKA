@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment & Secrets
+.env
+*.local
+
+# Data & Heavy Models (không đẩy video/ảnh nặng và weights thô lên Git)
+data/raw_videos/*
+!data/raw_videos/.gitkeep
+data/frames/*
+!data/frames/.gitkeep
+data/cropped_lights/*
+!data/cropped_lights/.gitkeep
+data/yolo_dataset/*
+!data/yolo_dataset/.gitkeep
+*.mp4
+*.avi
+*.mov
+*.pt
+*.h5
+*.keras
+*.onnx
+
+# Database & Logs
+*.db
+*.sqlite3
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
