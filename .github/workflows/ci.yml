@@ -1,0 +1,114 @@
+name: CI Checks
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo-hygiene:
+    name: Repo Hygiene & Size Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check forbidden files and large binaries
+        shell: python
+        run: |
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          MAX_BYTES = 5 * 1024 * 1024  # 5 MB
+          FORBIDDEN_EXTS = {
+              ".mp4", ".avi", ".mov", ".mkv",
+              ".pt", ".pth", ".onnx", ".h5", ".keras",
+              ".db", ".sqlite3",
+          }
+          FORBIDDEN_DATA_PREFIXES = (
+              "data/raw_videos/",
+              "data/frames/",
+              "data/cropped_lights/",
+              "data/yolo_dataset/",
+          )
+
+          tracked = subprocess.check_output(
+              ["git", "ls-files", "-z"], text=True
+          ).split("\0")
+          errors = []
+
+          for rel in tracked:
+              if not rel:
+                  continue
+              p = Path(rel)
+              if not p.is_file():
+                  continue
+              name_lower = p.name.lower()
+              if name_lower == ".env" or name_lower.endswith(".local"):
+                  errors.append(f"Forbidden secret/env file tracked: {rel}")
+              if p.suffix.lower() in FORBIDDEN_EXTS:
+                  errors.append(f"Forbidden binary/media/model file tracked: {rel}")
+              if rel.startswith(FORBIDDEN_DATA_PREFIXES) and p.name != ".gitkeep":
+                  errors.append(f"Dataset artifact should not be tracked in git: {rel}")
+              size = p.stat().st_size
+              if size > MAX_BYTES:
+                  errors.append(f"File exceeds 5 MB ({size / (1024*1024):.2f} MB): {rel}")
+
+          if errors:
+              print("Repo hygiene check FAILED:")
+              for err in errors:
+                  print(f"  - {err}")
+              sys.exit(1)
+
+          print(f"Repo hygiene check passed ({len([x for x in tracked if x])} tracked files checked).")
+
+  python-checks:
+    name: Python Syntax & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "opencv-python-headless>=4.8,<6" numpy
+
+      - name: Check Python syntax (py_compile)
+        shell: python
+        run: |
+          import py_compile
+          import sys
+          from pathlib import Path
+
+          py_files = sorted(
+              p for p in Path(".").rglob("*.py")
+              if ".venv" not in p.parts and "venv" not in p.parts
+          )
+          failed = []
+          for p in py_files:
+              try:
+                  py_compile.compile(str(p), doraise=True)
+              except py_compile.PyCompileError as exc:
+                  failed.append(str(exc))
+          if failed:
+              print("Python syntax check FAILED:")
+              for err in failed:
+                  print(err)
+              sys.exit(1)
+          print(f"Syntax check passed ({len(py_files)} Python files).")
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover -s midterm_scratch/experiments -p "test_*.py" -v
