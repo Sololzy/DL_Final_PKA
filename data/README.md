@@ -1,7 +1,18 @@
 ﻿# Chuẩn bị ảnh gán nhãn
 
+## Dữ liệu giữa kỳ V2
+
+Xem [thống kê và phân chia theo phòng](../docs/midterm/DATASET.md) và
+[kết quả OpenCV](../docs/midterm/OPENCV_BASELINE.md). Video, ảnh và CSV chi tiết được chia sẻ riêng trong nhóm.
+
+- **Dùng 851 ảnh phân loại đã đóng gói.** Giải nén `cnn_train_val_851.zip` và giữ nguyên thư mục `train` (710 ảnh) và `val` (141 ảnh). Mỗi tập có hai lớp `ON` và `OFF`.
+- **Chạy lại OpenCV.** Làm theo [hướng dẫn thực nghiệm](../midterm_scratch/experiments/BRIGHTNESS.md). Script cần `crops.csv` cùng cây thư mục ảnh tương ứng.
+- **Chuẩn bị ảnh từ video mới.** Làm theo các bước bên dưới. Việc chạy lại script chọn ảnh không tái tạo các quyết định gán nhãn thủ công trên Roboflow.
+
+## Tách frame và chọn ảnh
+
 Chạy từ thư mục gốc của repo trong PowerShell. Cài thư viện lần đầu bằng
-` .\.venv\Scripts\python.exe -m pip install -r data/requirements.txt `.
+`.\.venv\Scripts\python.exe -m pip install -r data/requirements.txt`.
 
 ```powershell
 .\.venv\Scripts\python.exe data/extract_frames.py
@@ -28,7 +39,25 @@ Giữ nguyên mã phòng và chạy lại lệnh cuối với --splits data/yolo
 Phòng chưa có trong kế hoạch vẫn là pending. Không chia ngẫu nhiên theo ảnh
 khi xuất dữ liệu đã gán nhãn. Dùng manifest.csv để giữ đúng nhóm phòng.
 
-## Crop đèn và duyệt trạng thái
+## Tạo lại ảnh crop từ nhãn V2
+
+Để tái tạo đúng bộ V2, dùng thư mục nội bộ `data/yolo_dataset/roboflow/phenikaa_v2`
+chứa ảnh gốc, `manifest.csv`, `boxes.csv` và CSV đã duyệt. Đây là bộ đã đối chiếu
+tọa độ YOLO với ảnh gốc. Tệp ZIP tải trực tiếp từ Roboflow chỉ chứa ảnh xuất và nhãn YOLO,
+không có quyết định ON/OFF của nhóm.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+$batch = "data/yolo_dataset/roboflow/phenikaa_v2"
+$review = Join-Path $batch "reviews/d968554a8c23/decisions_phenikaa_v2.csv"
+& $python data/crop_lights.py $batch --review $review
+```
+
+Dùng thư mục in ở dòng cuối làm đầu vào cho OpenCV. Kiểm tra trong `crops.csv`
+có 482 ON, 369 OFF, 375 vùng chưa rõ và 9 REJECT. Mỗi lần thay đổi khung hoặc nhãn,
+kiểm tra lại `crop_id` và số lượng theo phòng trước khi chạy thí nghiệm mới.
+
+## Crop đèn và duyệt trạng thái cho bộ mới
 
 Trong PowerShell, đặt biến $batch trỏ đến thư mục chứa manifest.csv và boxes.csv.
 Mỗi dòng boxes.csv gồm image,xmin,ymin,xmax,ymax tính theo pixel ảnh gốc,

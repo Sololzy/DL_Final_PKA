@@ -3,19 +3,37 @@
 Chạy từ thư mục gốc của repo bằng PowerShell. Cài thư viện nếu dùng môi trường mới bằng
 `.\.venv\Scripts\python.exe -m pip install -r data/requirements.txt`.
 
-## Chạy lại với dữ liệu mới
+## Chạy lại kết quả giữa kỳ V2
+
+Xem [báo cáo và phân tích lỗi](../../docs/midterm/OPENCV_BASELINE.md) và
+[bảng chia phòng](../../docs/midterm/DATASET.md). Lần chạy ngày 25/12/2026 dùng
+710 vùng train để học ngưỡng 137,72 và 141 vùng validation của A7_104 để tính điểm.
+Accuracy đạt 77,30% và F1 đạt 81,40% với ON là lớp dương.
+
+Dữ liệu được chia sẻ riêng trong nhóm. Ví dụ dưới đây dùng [bộ V2 đã đối chiếu khung với ảnh gốc](../../data/README.md) và CSV của lần rà 21 vùng ở phòng 2203.
+Script cắt ảnh trả về đường dẫn ở dòng cuối. Tên thư mục phụ thuộc vào nội dung tệp mã nguồn, bảng tọa độ và nhãn nên có thể khác giữa hai máy.
 
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
 $script = "midterm_scratch/experiments/brightness_baseline.py"
-$crops = "data/cropped_lights/0093dd2342ac/8a6890e33e72"
+$batch = "data/yolo_dataset/roboflow/phenikaa_v2"
+$review = Join-Path $batch "reviews/d968554a8c23/decisions_phenikaa_v2.csv"
+$cropLog = & $python data/crop_lights.py $batch --review $review
+if ($LASTEXITCODE -ne 0) { throw "Không tạo được ảnh crop V2" }
+$crops = $cropLog | Select-Object -Last 1
 & $python $script $crops
 ```
+
+Đối chiếu `metrics.json` trong thư mục kết quả với 39 TN, 26 FP, 6 FN và 70 TP.
+Bộ V2 này chỉ có train và validation. Chỉ dùng tùy chọn `--test` với bộ có thêm
+ảnh test đã gán nhãn và sau khi nhóm chốt phương pháp.
+
+## Dùng các bộ dữ liệu khác
 
 Thay $crops bằng thư mục chứa crops.csv do crop_lights.py xuất sau khi duyệt nhãn.
 Nếu bộ mới đã bao gồm ảnh cũ, chỉ truyền bộ mới. Nếu các đợt hoàn toàn rời nhau,
 dùng `& $python $script $crops $dotMoi`. Script từ chối crop_id trùng.
-Không truyền video gốc. Xem data/README.md cho các bước chuẩn bị ảnh.
+Không truyền video gốc. Xem [hướng dẫn chuẩn bị dữ liệu](../../data/README.md).
 Chỉ decision ON và OFF tham gia tính ngưỡng và điểm. Script vẫn đo độ sáng
 của ảnh chưa duyệt nhưng không dùng tên video để thay thế quyết định gán nhãn.
 
@@ -35,7 +53,7 @@ Không đưa phòng đã dùng để phát triển mô hình vào test cuối k�
 $plan = "data/yolo_dataset/plan.csv"
 & $python $script $crops --splits $plan
 # Chỉ chạy khi đã chốt phương pháp và nhãn
-& $python $script $crops --splits $plan --test
+# & $python $script $crops --splits $plan --test
 ```
 
 Nếu crops.csv đã có split cố định, có thể bỏ --splits. Chế độ thường chỉ đánh giá val
@@ -58,7 +76,9 @@ Tối đa hóa trung bình recall của ON và OFF. Nếu hòa, ưu tiên ít b�
 - hard_negatives.csv liệt kê các ảnh nhãn OFF bị báo ON, xếp theo mức vượt ngưỡng.
   hard_negatives.png hiển thị tối đa 12 trường hợp. Kiểm tra lại cả ảnh gốc và nhãn trước khi kết luận.
 
-## Lần chạy sơ bộ với bộ 8a6890e33e72
+## Tham khảo lần chạy cũ trên hai phòng (8a6890e33e72)
+
+Lần chạy này dùng cách chia phòng và mẫu khác V2. Không so sánh trực tiếp hai điểm số.
 
 348 ảnh có nhãn tạm từ A2_101 và A4_203, 280 ảnh chưa duyệt.
 Không có ảnh 2203 đủ nhãn. 100 TN, 54 FP, 12 FN, 182 TP.
@@ -68,5 +88,6 @@ Cần kiểm tra trực tiếp các khung này, nhất là khung nhỏ hoặc kh
 A4_203 chỉ sai 1/45 ảnh OFF nhưng góc B chưa có nhãn OFF và góc C chưa có nhãn ON.
 Các khung cùng video có tương quan. Không suy rộng điểm này ra toàn bộ phòng học.
 
-Chạy kiểm thử bằng `.\.venv\Scripts\python.exe -m unittest discover -s midterm_scratch/experiments -p test_brightness.py`.
+## Kiểm thử
 
+Chạy kiểm thử bằng `.\.venv\Scripts\python.exe -m unittest discover -s midterm_scratch/experiments -p test_brightness.py`.
