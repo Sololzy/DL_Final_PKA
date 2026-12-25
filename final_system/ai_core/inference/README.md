@@ -40,3 +40,13 @@ Module xử lý logic không gian (ROI Zone A/B/C) và lọc nhiễu chuỗi th�
 ```powershell
 python -m unittest discover -s final_system/ai_core/inference -p "test_*.py" -v
 ```
+
+## Export & Benchmark ONNX
+
+```powershell
+# Export YOLOv8s (.pt -> .onnx)
+python -m final_system.ai_core.inference.export_benchmark export --weights final_system/ai_core/models/best.pt --imgsz 640
+
+# Benchmark FPS / Latency trên CPUExecutionProvider
+python -m final_system.ai_core.inference.export_benchmark benchmark --model final_system/ai_core/models/best.onnx --shape 1 3 640 640 --iterations 50
+```
