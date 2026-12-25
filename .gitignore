@@ -39,3 +39,4 @@ Thumbs.db
 .idea/
 
 midterm_scratch/outputs/brightness/
+midterm_scratch/outputs/numpy_*/
