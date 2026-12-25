@@ -114,3 +114,4 @@ jobs:
           python -m unittest discover -s midterm_scratch/experiments -p "test_*.py" -v
           python -m unittest discover -s midterm_scratch/src -p "test_*.py" -v
           python -m unittest discover -s final_system/ai_core/inference -p "test_*.py" -v
+          python -m unittest discover -s final_system/backend -p "test_*.py" -v
