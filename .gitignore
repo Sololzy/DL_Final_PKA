@@ -37,3 +37,6 @@ data/yolo_dataset/*
 Thumbs.db
 .vscode/
 .idea/
+
+midterm_scratch/outputs/brightness/
+midterm_scratch/outputs/numpy_*/
