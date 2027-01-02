@@ -3,6 +3,10 @@
 Chạy từ thư mục gốc của repo bằng PowerShell. Cài thư viện nếu dùng môi trường mới bằng
 `.\.venv\Scripts\python.exe -m pip install -r data/requirements.txt`.
 
+## Mốc V3 sau khi duyệt dữ liệu bổ sung
+
+Xem [kết quả V3 và lệnh chạy lại](../../docs/midterm/OPENCV_BASELINE_V3.md). V3 dùng 842 crop train và 141 validation. Ngưỡng 137,72, Accuracy 77,30%, F1 81,40%. Các phần V2 bên dưới lưu mốc trước bổ sung.
+
 ## Chạy lại kết quả giữa kỳ V2
 
 Xem [báo cáo và phân tích lỗi](../../docs/midterm/OPENCV_BASELINE.md) và
@@ -91,3 +95,14 @@ Các khung cùng video có tương quan. Không suy rộng điểm này ra toàn
 ## Kiểm thử
 
 Chạy kiểm thử bằng `.\.venv\Scripts\python.exe -m unittest discover -s midterm_scratch/experiments -p test_brightness.py`.
+
+## Bộ kết quả hoàn thiện V2
+
+Lần kiểm tra ngày 31/12/2026 tái lập đủ 141 dự đoán của lần chạy 25/12.
+[Tệp JSON](../../docs/midterm/results/opencv_v2_metrics.json) và
+[CSV theo góc](../../docs/midterm/results/opencv_v2_by_view.csv) là số liệu tổng hợp
+để nhóm đối chiếu với mạng NumPy. Kết quả chỉ áp dụng cho bộ V2 hiện tại, chưa có cảnh chỉ bật một dãy.
+
+Khi cần lưu riêng một lần chạy, thêm `--output` vào lệnh baseline.
+Ảnh crop đầu vào phải có `crops.csv` cùng cây thư mục ảnh tương ứng.
+Mọi nhãn chưa rõ và REJECT đều nằm ngoài việc học ngưỡng và tính điểm.

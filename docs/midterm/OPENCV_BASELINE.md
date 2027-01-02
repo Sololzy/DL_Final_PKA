@@ -44,3 +44,13 @@ Trong khoảng mức xám từ 138 đến dưới 160 có **21 vùng OFF và 43 
 **Hard negatives** ở đây là 26 vùng có nhãn OFF nhưng bị báo ON. Riêng góc B có 11/21 vùng OFF bị báo bật nhầm và chiếm 16/32 lỗi của cả tập. Một số vùng có nền trần sáng hoặc lưới đèn phản chiếu. Đây là các nguyên nhân có thể làm tăng trung bình mức xám, cần kiểm tra lại trên ảnh toàn cảnh.
 
 Để rà lỗi, tra `crop_id` trong `hard_negatives.csv` rồi đối chiếu `crops.csv` và ảnh gốc. Giữ nhãn theo trạng thái đèn quan sát được. Nhiều vùng có chung ảnh nguồn và toàn bộ validation chỉ thuộc một phòng. Khi so sánh với bộ phân loại khác, giữ cùng tập ảnh và cùng nhãn, sau đó mới đánh giá trên các phòng test khi đã chốt phương pháp.
+
+## Kết quả V2 đã kiểm tra lại ngày 31/12/2026
+
+[Kết quả JSON](results/opencv_v2_metrics.json) và [chỉ số theo góc quay](results/opencv_v2_by_view.csv) lưu số liệu tổng hợp để đối chiếu với mô hình NumPy. Đã chạy lại trên ảnh crop gốc, kiểm tra đủ 141 dự đoán trùng với lần chạy ngày 25/12. Các tệp này không chứa ảnh lớp học hoặc đường dẫn riêng của máy.
+
+Theo xác nhận thu thập, video hiện có đèn bật hết hoặc tắt hết. Một số phòng có ánh sáng tự nhiên dù không có rèm. Cảnh chỉ bật một dãy sẽ bổ sung sau và cần gán nhãn từng bộ đèn. Trên tập hiện tại, kết quả được chốt làm mốc OpenCV V2 với nhãn trạng thái sơ bộ. Hai phòng A8 chưa được chấm điểm.
+
+Khi có kết quả mạng NumPy, dùng cùng 710 vùng train và 141 vùng validation, so sánh bốn chỉ số cùng ma trận nhầm lẫn. Đối chiếu thêm 26 ca OFF bị OpenCV báo ON để kiểm tra mô hình NumPy xử lý được bao nhiêu ca. Các ca này được chọn sau khi xem lỗi OpenCV nên chỉ dùng phân tích, không đại diện cho toàn bộ phân bố đánh giá. Chỉ kết luận mô hình nào tốt hơn khi có kết quả thực tế.
+
+Bản kết quả riêng trong nhóm có trang `error_review.html` để xem 26 false positive và 6 false negative với vùng cắt và vị trí trên ảnh gốc. Tệp `error_review.csv` để trống ghi chú nguyên nhân, phục vụ xác minh thủ công. Chỉ cập nhật nhãn khi đã đối chiếu trạng thái thực tế.

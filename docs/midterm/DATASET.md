@@ -2,6 +2,8 @@
 
 **Mốc giữa kỳ · 25/12/2026** · [Kết quả OpenCV](OPENCV_BASELINE.md) · [Hướng dẫn xử lý dữ liệu](../../data/README.md)
 
+> Cập nhật 01/01/2027 — Đã duyệt đủ 132 vùng mới của V3. Bộ hiện có 195 ảnh, 1.367 khung và 983 crop ON/OFF sơ bộ (842 train, 141 val). [Kết quả OpenCV V3](OPENCV_BASELINE_V3.md). Các bảng V2 bên dưới ghi mốc trước bổ sung.
+
 Nhóm chọn 235 ảnh toàn cảnh từ 8 phòng. Trong đó, 175 ảnh dùng cho train và validation đã có khung đèn trên Roboflow V2. Hai phòng còn lại có 60 ảnh dành riêng cho test. Từ các khung đèn ở 6 phòng đầu, nhóm lấy được **851 vùng có nhãn ON/OFF sơ bộ** để so sánh các bộ phân loại.
 
 ## Phân chia theo phòng
@@ -39,6 +41,7 @@ Trong 21 khung vừa duyệt ở 5 ảnh `2203_A_toi`, 12 khung được gán OF
 ## Bàn giao và nội dung cần xác nhận
 
 - Gói riêng `cnn_train_val_851.zip` chứa ảnh PNG theo `train/ON`, `train/OFF`, `val/ON`, `val/OFF`. Dùng `cnn_manifest.csv` đi kèm để tra phòng, ảnh nguồn và tọa độ. Khi so sánh với OpenCV, dùng cùng 141 vùng validation.
-- Nhóm cần xác nhận có chấp nhận video 720p so với yêu cầu 1080p trong [phân công](../TEAM_WORKFLOW.md) và đối chiếu dữ liệu với 4 kịch bản. Ba góc quay và hai trạng thái chưa đủ chứng minh đã bao phủ cả 4 kịch bản.
+- **Đối chiếu kịch bản.** Người thu thập xác nhận video hiện quay bật hết hoặc tắt hết. Một số phòng có ánh sáng tự nhiên và không có rèm. Chưa có cảnh chỉ bật một dãy. Có một số video có một người đứng hoặc ngồi, cần chọn cảnh cho thấy người bị bàn che một phần để xác nhận kịch bản ngồi khuất bàn.
+- **Độ phân giải.** Video hiện là 720p, khác yêu cầu 1080p trong [phân công](../TEAM_WORKFLOW.md). Có thể dùng bộ hiện tại để thực nghiệm và ghi rõ điều kiện này, cần nhóm thống nhất mức chấp nhận khi chốt dữ liệu.
 - Kiểm tra 9 khung bị loại trong dự án Roboflow trước khi chốt nhãn phát hiện. Nếu bổ sung `2203_C_sang`, giữ phòng 2203 trong train và ghi phiên bản dữ liệu mới.
 - Video, ảnh có người, tệp nhãn chi tiết và gói ảnh chỉ chia sẻ riêng trong nhóm. Repo lưu mã nguồn, thống kê và biểu đồ tổng hợp.

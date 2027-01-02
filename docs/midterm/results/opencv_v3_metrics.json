@@ -1,0 +1,51 @@
+{
+  "mode": "val",
+  "objective": "balanced accuracy, then fewer FP",
+  "positive": "ON",
+  "counts": {
+    "ON": 586,
+    "review": 375,
+    "OFF": 397,
+    "REJECT": 9
+  },
+  "folds": [
+    {
+      "fold": "val",
+      "train_rooms": [
+        "2203",
+        "A2_101",
+        "A4_203",
+        "A6_103",
+        "A7_103",
+        "A7_202"
+      ],
+      "held_rooms": [
+        "A7_104"
+      ],
+      "n_train": 842,
+      "threshold": 137.71524677579367,
+      "n": 141,
+      "TN": 39,
+      "FP": 26,
+      "FN": 6,
+      "TP": 70,
+      "accuracy": 0.7730496453900709,
+      "precision": 0.7291666666666666,
+      "recall": 0.9210526315789473,
+      "f1": 0.813953488372093,
+      "false_positive_rate": 0.4
+    }
+  ],
+  "pooled": {
+    "n": 141,
+    "TN": 39,
+    "FP": 26,
+    "FN": 6,
+    "TP": 70,
+    "accuracy": 0.7730496453900709,
+    "precision": 0.7291666666666666,
+    "recall": 0.9210526315789473,
+    "f1": 0.813953488372093,
+    "false_positive_rate": 0.4
+  }
+}
