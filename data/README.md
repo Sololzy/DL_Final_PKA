@@ -1,4 +1,4 @@
-﻿# Chuẩn bị ảnh gán nhãn
+# Chuẩn bị ảnh gán nhãn
 
 ## Dữ liệu giữa kỳ V2
 
@@ -84,3 +84,16 @@ Các cờ kiểm tra ánh sáng lẫn lộn và kính hiện áp dụng cho nh�
 Thay đường dẫn decisions.csv bằng vị trí đã lưu. Dùng một phiên bản kết quả
 mỗi lần để tránh đếm ảnh trùng. Thư mục pending chưa được chia tập.
 Khi chia tập, giữ nguyên nhóm theo phòng. Không sử dụng review hoặc REJECT để train.
+
+## Video có cả đèn bật và tắt
+
+Dùng tên `ROOM_A_mixed.mp4` cho cảnh ánh sáng hỗn hợp. Với cách lưu hiện tại của nhóm,
+`A7_202_nua_sang_toi/A7_202_A.mp4` (hoặc góc B/C) cũng được nhận là phòng
+`A7_202`, trạng thái nguồn `mixed`. Folder mô tả kịch bản không tạo thành mã phòng mới.
+Tên thiếu trạng thái chỉ được nhận khi mã phòng trong tên và folder khớp nhau.
+
+Mỗi vùng đèn trong cảnh mixed cần được duyệt ON/OFF riêng. Tên nguồn không quyết định
+nhãn của vùng cắt. Giữ cả phòng A7_202 trong train khi bổ sung vào bộ hiện tại.
+
+Kiểm thử nhận tên và bỏ 2 giây cuối bằng
+`.\.venv\Scripts\python.exe -m unittest discover -s data -p test_extract_frames.py`.

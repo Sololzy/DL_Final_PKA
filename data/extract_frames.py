@@ -10,14 +10,27 @@ from pathlib import Path
 import cv2
 
 DATA = Path(__file__).resolve().parent
-NAME = re.compile(r"(.+)_([ABC])_(sang|toi)(?:_\d+)?", re.I)
+NAME = re.compile(r"(.+)_([ABC])_(sang|toi|mixed)(?:_\d+)?", re.I)
+
+
+def parse_source(path):
+    """Read state from the name, or from a matching mixed-lighting folder."""
+    path = Path(path)
+    match = NAME.fullmatch(path.stem)
+    if match:
+        room, position, state = match.groups()
+        return room, position.upper(), state.lower()
+    bare = re.fullmatch(r"(.+)_([ABC])", path.stem, re.I)
+    if bare:
+        room, position = bare.groups()
+        if path.parent.name.casefold() == (room + "_nua_sang_toi").casefold():
+            return room, position.upper(), "mixed"
+    raise ValueError("expected ROOM_A_sang[_01], ROOM_B_toi or ROOM_C_mixed; "
+                     "ROOM_A is allowed inside ROOM_nua_sang_toi")
 
 
 def extract(video, target, args):
-    match = NAME.fullmatch(video.stem)
-    if not match:
-        raise ValueError("expected ROOM_A_sang[_01].mp4 or ROOM_B_toi.mp4")
-    room, position, state = match.groups()
+    room, position, state = parse_source(video)
     stat = video.stat()
     key = [video.name, stat.st_size, stat.st_mtime_ns, args.interval,
            args.trim, args.blur, args.diff]

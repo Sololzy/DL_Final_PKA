@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from extract_frames import DATA, NAME
+from extract_frames import DATA, parse_source
 
 RAW = DATA / "raw_videos"
 FRAMES = DATA / "frames"
@@ -54,11 +54,11 @@ def main():
     for source in sorted(RAW.rglob("*")):
         if source.suffix.lower() not in {".mp4", ".avi", ".mov", ".mkv", ".jpg", ".jpeg", ".png"}:
             continue
-        match = NAME.fullmatch(source.stem)
-        if not match:
+        try:
+            room, pos, state = parse_source(source)
+        except ValueError:
             print("Unrecognized:", source)
             continue
-        room, pos, state = match.groups()
         slots = coverage.setdefault(room, set())
         tiles = []
         for path, kind, seconds in samples(source):
